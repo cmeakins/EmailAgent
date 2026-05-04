@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Jobs</h1>
+  <span class="hint">Extracted from job-board digests. Toggle job-hunting in Settings.</span>
+</div>
+
+{% if not jobs %}
+  <p class="empty-state">No job postings extracted yet. Make sure job-hunting is enabled in Settings.</p>
+{% else %}
+  <div class="job-list">
+    {% for job in jobs %}
+    <div class="job-card status-{{ job.status }}" id="job-{{ job.id }}">
+      <div class="job-header">
+        <span class="job-title">{{ job.title }}</span>
+        <span class="job-company">{{ job.company }}</span>
+        {% if job.location %}
+          <span class="job-location">{{ job.location }}</span>
+        {% endif %}
+        {% if job.salary %}
+          <span class="job-salary">{{ job.salary }}</span>
+        {% endif %}
+      </div>
+      <div class="job-meta">
+        <span class="job-board">{{ job.source_board }}</span>
+        <span class="job-seen">Seen {{ job.first_seen_at.strftime('%b %d') }}</span>
+        <span class="job-status {{ job.status }}">{{ job.status|capitalize }}</span>
+      </div>
+      <div class="job-actions">
+        {% if job.posting_url %}
+        <a href="{{ job.posting_url }}" target="_blank" class="btn-apply">View Posting</a>
+        {% endif %}
+        <button hx-post="/jobs/{{ job.id }}/status"
+                hx-vals='{"status": "interested"}'
+                hx-target="#job-{{ job.id }}"
+                hx-swap="outerHTML"
+                {% if job.status == 'interested' %}class="active"{% endif %}>
+          Interested
+        </button>
+        <button hx-post="/jobs/{{ job.id }}/status"
+                hx-vals='{"status": "applied"}'
+                hx-target="#job-{{ job.id }}"
+                hx-swap="outerHTML"
+                {% if job.status == 'applied' %}class="active"{% endif %}>
+          Applied
+        </button>
+        <button hx-post="/jobs/{{ job.id }}/status"
+                hx-vals='{"status": "dismissed"}'
+                hx-target="#job-{{ job.id }}"
+                hx-swap="outerHTML">
+          Dismiss
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,246 @@
+/* ── Reset & base ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  background: #f5f5f5;
+  color: #1a1a1a;
+  line-height: 1.5;
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────────────── */
+nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #1a1a2e;
+  padding: 0 16px;
+  height: 48px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-brand {
+  font-weight: 700;
+  color: #fff;
+  font-size: 16px;
+  margin-right: 16px;
+  letter-spacing: 1px;
+}
+
+.nav-links { display: flex; gap: 2px; flex: 1; }
+
+nav a {
+  color: #aaa;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+nav a:hover { background: #ffffff18; color: #fff; }
+nav a.active { background: #ffffff22; color: #fff; font-weight: 500; }
+
+.btn-sync {
+  background: #0066ff;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-left: auto;
+}
+.btn-sync:hover { background: #0055dd; }
+.sync-status { color: #aaa; font-size: 12px; margin-left: 8px; }
+
+/* ── Main layout ───────────────────────────────────────────────────────────── */
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.page-header h1 { font-size: 20px; font-weight: 600; }
+.hint { font-size: 12px; color: #888; }
+.empty-state { color: #888; text-align: center; padding: 48px 0; }
+
+/* ── Badges ────────────────────────────────────────────────────────────────── */
+.badge {
+  background: #e8e8e8;
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.category-badge.opportunity { background: #fff3cd; color: #856404; }
+.category-badge.bill        { background: #cce5ff; color: #004085; }
+.category-badge.important   { background: #d4edda; color: #155724; }
+.category-badge.low_priority{ background: #f0f0f0; color: #666; }
+.category-badge.junk        { background: #f8d7da; color: #721c24; }
+
+.mode-badge.managed      { background: #d4edda; color: #155724; }
+.mode-badge.notify_only  { background: #fff3cd; color: #856404; }
+
+/* ── Email cards ───────────────────────────────────────────────────────────── */
+.email-list { display: flex; flex-direction: column; gap: 8px; }
+
+.email-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-left: 4px solid #e8e8e8;
+}
+.email-card.opportunity { border-left-color: #ffc107; }
+.email-card.bill        { border-left-color: #0d6efd; }
+.email-card.important   { border-left-color: #198754; }
+.email-card.review      { border-left-color: #fd7e14; }
+
+.email-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sender { font-weight: 500; }
+.received { color: #888; font-size: 12px; margin-left: auto; }
+
+.email-subject { font-weight: 500; margin-bottom: 4px; }
+.email-snippet { color: #666; font-size: 13px; margin-bottom: 10px; }
+
+.email-actions, .review-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.email-actions button, .review-actions button {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+.email-actions button:hover, .review-actions button:hover { background: #e8e8e8; }
+.review-label { font-size: 12px; color: #888; }
+.btn-correct { border-color: #198754 !important; color: #198754; }
+.btn-incorrect { border-color: #dc3545 !important; color: #dc3545; }
+
+/* ── Jobs ──────────────────────────────────────────────────────────────────── */
+.job-list { display: flex; flex-direction: column; gap: 8px; }
+
+.job-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-left: 4px solid #e8e8e8;
+}
+.job-card.status-interested { border-left-color: #0d6efd; }
+.job-card.status-applied    { border-left-color: #198754; }
+.job-card.status-dismissed  { opacity: 0.5; }
+
+.job-header {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.job-title { font-weight: 600; font-size: 15px; }
+.job-company { color: #444; }
+.job-location { color: #888; font-size: 13px; }
+.job-salary { color: #198754; font-size: 13px; font-weight: 500; }
+.job-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 10px;
+}
+.job-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.job-actions button, .btn-apply {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s;
+}
+.job-actions button:hover, .btn-apply:hover { background: #e8e8e8; }
+.job-actions button.active { background: #cce5ff; border-color: #0066ff; color: #0066ff; }
+
+/* ── Processed log table ───────────────────────────────────────────────────── */
+.log-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+.log-table th { background: #f5f5f5; padding: 10px 12px; text-align: left; font-size: 12px; color: #666; border-bottom: 1px solid #e8e8e8; }
+.log-table td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; font-size: 13px; vertical-align: middle; }
+.log-time { color: #888; white-space: nowrap; }
+.action-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #f0f0f0; }
+.action-badge.trash { background: #f8d7da; color: #721c24; }
+.action-badge.archive { background: #fff3cd; color: #856404; }
+.action-badge.escalate_to_user { background: #d4edda; color: #155724; }
+.btn-undo { background: none; border: 1px solid #ddd; border-radius: 4px; padding: 2px 10px; cursor: pointer; font-size: 12px; }
+.btn-undo:hover { background: #f0f0f0; }
+
+/* ── Sender rules ──────────────────────────────────────────────────────────── */
+.rules-container { background: #fff; border-radius: 8px; padding: 20px; }
+.rules-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.rules-table th { text-align: left; padding: 8px 10px; font-size: 12px; color: #666; border-bottom: 1px solid #e8e8e8; }
+.rules-table td { padding: 8px 10px; border-bottom: 1px solid #f5f5f5; font-size: 13px; }
+.btn-remove { background: none; border: 1px solid #fcc; color: #c00; border-radius: 4px; padding: 2px 10px; cursor: pointer; font-size: 12px; }
+
+.add-rule-form { border-top: 1px solid #e8e8e8; padding-top: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 480px; }
+.add-rule-form h3 { font-size: 15px; font-weight: 600; }
+.add-rule-form input[type="text"], .add-rule-form select {
+  padding: 8px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; width: 100%;
+}
+.add-rule-form label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.add-rule-form button[type="submit"] {
+  background: #0066ff; color: #fff; border: none; border-radius: 4px;
+  padding: 8px 20px; cursor: pointer; font-size: 13px; width: fit-content;
+}
+
+/* ── Settings ──────────────────────────────────────────────────────────────── */
+.settings-container { display: flex; flex-direction: column; gap: 24px; }
+.settings-section { background: #fff; border-radius: 8px; padding: 20px; }
+.settings-section h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+
+.account-card { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.account-info { display: flex; gap: 10px; align-items: center; }
+.account-email { color: #888; font-size: 13px; }
+.account-toggles { display: flex; gap: 16px; align-items: center; font-size: 13px; }
+.last-synced { color: #888; font-size: 12px; }
+.btn-add { display: inline-block; margin-top: 12px; padding: 6px 14px; background: #f5f5f5; border: 1px dashed #ddd; border-radius: 4px; text-decoration: none; color: #666; font-size: 13px; }
+
+.form-row { display: flex; gap: 10px; align-items: center; }
+.form-row label { min-width: 120px; font-size: 13px; color: #666; }
+.form-row input { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; flex: 1; }
+
+.settings-section form { display: flex; flex-direction: column; gap: 10px; max-width: 480px; }
+.settings-section button[type="submit"] {
+  background: #0066ff; color: #fff; border: none; border-radius: 4px;
+  padding: 8px 20px; cursor: pointer; font-size: 13px; width: fit-content;
+}

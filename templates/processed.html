@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Processed</h1>
+  <span class="hint">Last 100 agent decisions — undoable within 14 days</span>
+</div>
+
+{% if not logs %}
+  <p class="empty-state">No processed emails yet.</p>
+{% else %}
+  <table class="log-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Email</th>
+        <th>Action</th>
+        <th>Reasoning</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr id="log-{{ log.id }}">
+        <td class="log-time">{{ log.created_at.strftime('%b %d %H:%M') }}</td>
+        <td class="log-email">{{ log.email_id }}</td>
+        <td class="log-action">
+          <span class="action-badge {{ log.final_action|lower }}">{{ log.final_action }}</span>
+        </td>
+        <td class="log-reasoning">
+          {% if log.tier3_output %}
+            {{ log.get_tier3_output().reasoning }}
+          {% elif log.tier2_output %}
+            {{ log.get_tier2_output().reasoning }}
+          {% else %}
+            Rule match: {{ log.get_rules_fired()|join(', ') }}
+          {% endif %}
+        </td>
+        <td>
+          {% if log.undo_token %}
+          <button hx-post="/decisions/{{ log.id }}/undo"
+                  hx-target="#log-{{ log.id }}"
+                  hx-swap="outerHTML"
+                  class="btn-undo">
+            Undo
+          </button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% endblock %}

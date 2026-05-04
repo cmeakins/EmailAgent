@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Newsletters</h1>
+  <span class="hint">Auto-archived on arrival. Unread entries purge after 90 days.</span>
+</div>
+
+{% if not emails %}
+  <p class="empty-state">No newsletters archived yet.</p>
+{% else %}
+  <div class="email-list">
+    {% for email in emails %}
+    <div class="email-card low_priority" id="nl-{{ email.id }}">
+      <div class="email-meta">
+        <span class="sender">{{ email.sender_name or email.sender_email }}</span>
+        <span class="received">{{ email.received_at.strftime('%b %d %H:%M') }}</span>
+      </div>
+      <div class="email-subject">{{ email.subject }}</div>
+      <div class="email-snippet">{{ email.body_snippet }}</div>
+      <div class="email-actions">
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "important"}'
+                hx-target="#nl-{{ email.id }}"
+                hx-swap="outerHTML">
+          Keep
+        </button>
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "junk"}'
+                hx-target="#nl-{{ email.id }}"
+                hx-swap="outerHTML">
+          Trash
+        </button>
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "unsubscribe"}'
+                hx-target="#nl-{{ email.id }}"
+                hx-swap="outerHTML">
+          Unsubscribe
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

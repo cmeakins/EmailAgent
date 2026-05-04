@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Sender Rules</h1>
+  <span class="hint">These feed directly into Tier 1. Changes take effect on the next sync.</span>
+</div>
+
+<div class="rules-container">
+  <table class="rules-table">
+    <thead>
+      <tr>
+        <th>Sender / Domain</th>
+        <th>Category Override</th>
+        <th>Never Trash</th>
+        <th>Always Archive</th>
+        <th>Tier 1 Rule</th>
+        <th>Confirmations</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for policy in policies %}
+      <tr id="policy-{{ policy.id }}">
+        <td><code>{{ policy.sender_pattern }}</code></td>
+        <td>{{ policy.category_override or '—' }}</td>
+        <td>{{ '✓' if policy.never_trash else '' }}</td>
+        <td>{{ '✓' if policy.always_archive else '' }}</td>
+        <td>{{ '✓' if policy.is_tier1_rule else '' }}</td>
+        <td>{{ policy.confirmed_count }}</td>
+        <td>
+          <button hx-delete="/rules/{{ policy.id }}"
+                  hx-target="#policy-{{ policy.id }}"
+                  hx-swap="outerHTML"
+                  hx-confirm="Remove this rule?"
+                  class="btn-remove">
+            Remove
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <form hx-post="/rules" hx-target=".rules-table tbody" hx-swap="beforeend" class="add-rule-form">
+    <h3>Add Rule</h3>
+    <input type="text" name="sender_pattern" placeholder="email@domain.com or @domain.com" required>
+    <select name="category_override">
+      <option value="">No override</option>
+      <option value="OPPORTUNITY">OPPORTUNITY</option>
+      <option value="IMPORTANT">IMPORTANT</option>
+      <option value="LOW_PRIORITY">LOW_PRIORITY</option>
+      <option value="JUNK">JUNK</option>
+    </select>
+    <label><input type="checkbox" name="never_trash"> Never trash</label>
+    <label><input type="checkbox" name="always_archive"> Always archive</label>
+    <button type="submit">Add Rule</button>
+  </form>
+</div>
+
+{% endblock %}

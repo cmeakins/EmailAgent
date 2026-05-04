@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Needs Attention</h1>
+  <span class="badge">{{ emails|length }}</span>
+</div>
+
+{% if not emails %}
+  <p class="empty-state">No emails need your attention right now.</p>
+{% else %}
+  <div class="email-list">
+    {% for email in emails %}
+    <div class="email-card {{ email.category|lower }}" id="email-{{ email.id }}">
+      <div class="email-meta">
+        <span class="category-badge {{ email.category|lower }}">{{ email.category }}</span>
+        <span class="sender">{{ email.sender_name or email.sender_email }}</span>
+        <span class="received">{{ email.received_at.strftime('%b %d %H:%M') }}</span>
+      </div>
+      <div class="email-subject">{{ email.subject }}</div>
+      <div class="email-snippet">{{ email.body_snippet }}</div>
+      <div class="email-actions">
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "important"}'
+                hx-target="#email-{{ email.id }}"
+                hx-swap="outerHTML">
+          Important
+        </button>
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "junk"}'
+                hx-target="#email-{{ email.id }}"
+                hx-swap="outerHTML">
+          Junk
+        </button>
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "opportunity"}'
+                hx-target="#email-{{ email.id }}"
+                hx-swap="outerHTML">
+          Opportunity
+        </button>
+        <button hx-post="/emails/{{ email.id }}/action"
+                hx-vals='{"action": "unsubscribe"}'
+                hx-target="#email-{{ email.id }}"
+                hx-swap="outerHTML">
+          Unsubscribe
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% endblock %}

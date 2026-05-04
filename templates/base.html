@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Intelligence Agent</title>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <nav>
+    <span class="nav-brand">EIA</span>
+    <div class="nav-links">
+      <a href="/attention" {% if active == 'attention' %}class="active"{% endif %}>Needs Attention</a>
+      <a href="/review"    {% if active == 'review'    %}class="active"{% endif %}>Needs Review</a>
+      <a href="/processed" {% if active == 'processed' %}class="active"{% endif %}>Processed</a>
+      <a href="/newsletters" {% if active == 'newsletters' %}class="active"{% endif %}>Newsletters</a>
+      <a href="/jobs"      {% if active == 'jobs'      %}class="active"{% endif %}>Jobs</a>
+      <a href="/rules"     {% if active == 'rules'     %}class="active"{% endif %}>Sender Rules</a>
+      <a href="/settings"  {% if active == 'settings'  %}class="active"{% endif %}>Settings</a>
+    </div>
+    <button
+      hx-post="/sync"
+      hx-target="#sync-status"
+      hx-swap="innerHTML"
+      class="btn-sync">
+      Sync Now
+    </button>
+    <span id="sync-status" class="sync-status"></span>
+  </nav>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

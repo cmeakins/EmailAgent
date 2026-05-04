@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Settings</h1>
+</div>
+
+<div class="settings-container">
+
+  <section class="settings-section">
+    <h2>Accounts</h2>
+    {% for account in accounts %}
+    <div class="account-card">
+      <div class="account-info">
+        <strong>{{ account.display_name }}</strong>
+        <span class="account-email">{{ account.email_address }}</span>
+        <span class="mode-badge {{ account.mode }}">{{ account.mode }}</span>
+      </div>
+      <div class="account-toggles">
+        <label>
+          Job hunting:
+          <input type="checkbox"
+                 {% if account.job_hunting %}checked{% endif %}
+                 hx-post="/accounts/{{ account.id }}/job-hunting"
+                 hx-swap="none">
+        </label>
+        <span class="last-synced">
+          Last sync: {{ account.last_synced_at.strftime('%b %d %H:%M') if account.last_synced_at else 'Never' }}
+        </span>
+      </div>
+    </div>
+    {% endfor %}
+    <a href="/accounts/add" class="btn-add">+ Add Account</a>
+  </section>
+
+  <section class="settings-section">
+    <h2>Notifications</h2>
+    <p>Fires when an OPPORTUNITY email is confirmed. Delivered via ntfy.sh to your phone.</p>
+    <form hx-post="/settings/notifications" hx-swap="none">
+      <label>
+        <input type="checkbox" name="enabled"
+               {% if notifications_enabled %}checked{% endif %}>
+        Enable SMS notifications
+      </label>
+      <div class="form-row">
+        <label>ntfy server URL</label>
+        <input type="text" name="ntfy_url" value="{{ ntfy_url }}" placeholder="http://your-server:8080">
+      </div>
+      <div class="form-row">
+        <label>Topic</label>
+        <input type="text" name="ntfy_topic" value="{{ ntfy_topic }}" placeholder="email-agent">
+      </div>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+
+  <section class="settings-section">
+    <h2>Review Cadence</h2>
+    <form hx-post="/settings/review-cadence" hx-swap="none">
+      <label>
+        <input type="radio" name="cadence" value="daily"> Daily
+      </label>
+      <label>
+        <input type="radio" name="cadence" value="weekly" checked> Weekly
+      </label>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+
+</div>
+
+{% endblock %}
