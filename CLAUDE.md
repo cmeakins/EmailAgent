@@ -68,17 +68,63 @@ Incoming email
 
 ## Agent assignments by area
 
-| Task | Agent |
+| Task | Agent(s) |
 |---|---|
-| Gmail API integration, OAuth2, HTTP clients | `backend-engineer` |
-| Job extraction HTML parsing | `backend-engineer` |
-| New dashboard routes or API endpoints | `backend-engineer` |
+| Gmail API integration, OAuth2, HTTP clients | `backend-engineer` → `security-reviewer` audit before deploy |
+| Gmail OAuth callback + token storage | `backend-engineer` + `security-reviewer` (token handling is a common vuln site) |
+| Job extraction HTML parsing + LLM fallback | `backend-engineer` → `qa-engineer` fixture tests (parsers break often) |
+| New dashboard routes returning HTMX fragments | `backend-engineer` + `frontend-engineer` paired for partial templates |
 | HTMX interactions, template layout, CSS | `frontend-engineer` |
+| HTMX swap focus management, keyboard nav | `accessibility-auditor` (`outerHTML` swaps frequently break screen reader focus) |
 | Schema changes, migrations, query optimization | `database-architect` |
-| Docker, CI/CD, deployment to home server | `devops-engineer` |
-| Test strategy, integration tests, E2E tests | `qa-engineer` |
-| LLM prompt tuning, classification accuracy | `backend-engineer` |
+| `decision_log` purge job + index strategy | `database-architect` |
+| Docker, CI/CD, deployment, healthchecks | `devops-engineer` |
+| DB backup strategy for `data/emailagent.db` | `devops-engineer` |
+| LLM prompt tuning, classification accuracy | `backend-engineer` + `qa-engineer` for accuracy regression suite |
+| `CLAUDE_EXCLUDED_DOMAINS` enforcement + prompt injection risk | `security-reviewer` |
+| Hourly sync performance, Ollama latency, Gmail rate limits | `performance-engineer` (profile once Gmail is live) |
+| Runbook: OAuth re-auth, Ollama-down recovery, DB restore | `technical-writer` |
 | PRD updates, feature decisions | discuss with user first |
+
+---
+
+## Phased build plan
+
+### Phase 1 — Unblock the cascade (sequential, everything else depends on this)
+1. **`app/ingestion/gmail.py`** — `backend-engineer`
+   Gmail OAuth2 flow, token storage/refresh, fetch emails, label/archive/trash/mark-read/untrash, contacts fetch.
+2. **`app/auth/` module + `/auth/callback` route** — `backend-engineer`
+   OAuth initiation and callback; required to obtain tokens.
+3. **`_is_known_contact` + `_is_reply_to_user_thread`** — `backend-engineer`
+   Both depend on Gmail being live. Close out the Tier 1 rules engine.
+4. **`security-reviewer` audit** — run after Phase 1 before any real email is processed.
+   Scope: token storage, refresh logic, state/PKCE, `CLAUDE_EXCLUDED_DOMAINS` enforcement, Gmail scope minimization, Anthropic API key handling.
+
+### Phase 2 — Complete the dashboard (parallelizable after Phase 1)
+- `POST /rules` + `DELETE /rules/{id}` — `backend-engineer` + `frontend-engineer`
+- `POST /accounts/{id}/job-hunting` toggle — `backend-engineer`
+- `POST /settings/notifications` — `backend-engineer`
+- `GET /accounts/add` — `backend-engineer`
+
+### Phase 3 — Job extraction (independent of Phase 2)
+- **`app/extraction/jobs.py`** — `backend-engineer`
+  Per-sender HTML parsers (LinkedIn, Indeed, Glassdoor) + LLM fallback + dedupe.
+- **Fixture tests** — `qa-engineer`
+  Capture real digest HTML samples and write parser tests. Job-board HTML changes without notice.
+
+### Phase 4 — Hardening (run in parallel before calling it shippable)
+| Agent | Scope |
+|---|---|
+| `security-reviewer` | Full pass: OAuth, token storage, prompt injection from email bodies, secrets |
+| `qa-engineer` | OPPORTUNITY-never-trashed invariant test, undo-token round-trip, cascade integration tests |
+| `performance-engineer` | Profile full sync on real mailbox; Ollama latency budget, Gmail API rate limits, `decision_log` growth |
+| `accessibility-auditor` | Dashboard HTMX swap focus management, keyboard navigation, screen reader announcements |
+
+### Phase 5 — Ship
+| Agent | Scope |
+|---|---|
+| `devops-engineer` | Healthchecks, log rotation, restart policy, SQLite backup cron |
+| `technical-writer` | Runbook: OAuth re-auth flow, Ollama-down fallback, restoring from DB backup |
 
 ---
 
